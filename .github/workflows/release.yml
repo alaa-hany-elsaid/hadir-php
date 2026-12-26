@@ -11,6 +11,6 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', coverage: none }
       - run: composer install --no-interaction --no-progress && vendor/bin/phpunit
-      - run: test "v$(php -r 'require "vendor/autoload.php"; echo Hadir\HadirClient::VERSION;')" = "$GITHUB_REF_NAME"
+      - run: test "v$(php -r 'require "vendor/autoload.php"; echo HadirChat\HadirClient::VERSION;')" = "$GITHUB_REF_NAME"
       - run: gh release create "$GITHUB_REF_NAME" --generate-notes
         env: { GH_TOKEN: '${{ github.token }}' }
