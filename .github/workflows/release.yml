@@ -1,0 +1,16 @@
+# Packagist publishes from the GitHub hook on every tag (no token in this repo).
+# This only checks the tag matches the code and creates the GitHub release.
+name: release
+on: { push: { tags: ['v*'] } }
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', coverage: none }
+      - run: composer install --no-interaction --no-progress && vendor/bin/phpunit
+      - run: test "v$(php -r 'require "vendor/autoload.php"; echo Hadir\HadirClient::VERSION;')" = "$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }

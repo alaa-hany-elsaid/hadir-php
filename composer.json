@@ -1,0 +1,57 @@
+{
+    "name": "hadirchat/hadirchat",
+    "description": "Official PHP and Laravel SDK for the Hadir Chat API v1 (commerce and messaging): signing, safe retries, webhook verification.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "hadir",
+        "hadir chat",
+        "whatsapp",
+        "commerce",
+        "api",
+        "sdk",
+        "laravel"
+    ],
+    "homepage": "https://hadir.chat/en/developers/sdks",
+    "require": {
+        "php": "^8.1",
+        "ext-json": "*",
+        "guzzlehttp/guzzle": "^7.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.0",
+        "symfony/yaml": "^6.4 || ^7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "HadirChat\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "HadirChat\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "HadirChat\\Laravel\\HadirServiceProvider"
+            ],
+            "aliases": {
+                "HadirChat": "HadirChat\\Laravel\\Hadir"
+            }
+        }
+    },
+    "scripts": {
+        "generate": "php tools/generate.php",
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "support": {
+        "source": "https://github.com/alaa-hany-elsaid/hadir-php",
+        "issues": "https://github.com/alaa-hany-elsaid/hadir-php/issues",
+        "docs": "https://hadir.chat/en/developers/sdks"
+    }
+}
