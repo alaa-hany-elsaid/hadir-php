@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace HadirChat;
 
-/** The messaging part of the Hadir API v1 (16 endpoints). */
+/** The messaging part of the Hadir API v1 (20 endpoints). */
 final class Messaging
 {
     public function __construct(private readonly HadirClient $client) {}
@@ -256,5 +256,63 @@ final class Messaging
     public function unsubscribeWebhook(string|int $id): array
     {
         return $this->client->request('DELETE', '/messaging/webhooks/'.rawurlencode((string) $id), null, []);
+    }
+
+    /**
+     * The transfer messages the merchant's phones forwarded, newest first (needs «رسائل التحويلات» in the plan).
+     *
+     * GET /api/v1/hadir/messaging/transfer_messages
+     *
+     * @param  array{state?: string, sender_id?: int, device_id?: int, since?: string, before_id?: int, limit?: int}  $query
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function listTransferMessages(array $query = []): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_messages', null, $query);
+    }
+
+    /**
+     * One transfer message with its text (while kept), each step and the candidate orders.
+     *
+     * GET /api/v1/hadir/messaging/transfer_messages/{id}
+     *
+     * @param  string|int  $id  path value
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function getTransferMessage(string|int $id): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_messages/'.rawurlencode((string) $id), null, []);
+    }
+
+    /**
+     * The senders of transfer messages and their trust, newest first.
+     *
+     * GET /api/v1/hadir/messaging/transfer_senders
+     *
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function listTransferSenders(): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_senders', null, []);
+    }
+
+    /**
+     * The phones that forward transfer messages and their trust, newest first.
+     *
+     * GET /api/v1/hadir/messaging/transfer_devices
+     *
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function listTransferDevices(): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_devices', null, []);
     }
 }

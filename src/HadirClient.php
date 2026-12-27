@@ -25,7 +25,7 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class HadirClient
 {
-    public const VERSION = '0.1.1';
+    public const VERSION = '0.2.0';
 
     public const BASE_URL = 'https://app.hadir.chat';
 
