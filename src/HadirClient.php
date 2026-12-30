@@ -56,6 +56,12 @@ final class HadirClient
         return new Messaging($this);
     }
 
+    /** Invoices, balances and payments from the connected accounting systems; writes work for Odoo and ERPNext only. */
+    public function accounting(): Accounting
+    {
+        return new Accounting($this);
+    }
+
     /**
      * One signed call. `$path` is relative to /api/v1/hadir, e.g. "/commerce/orders/A-1001".
      *

@@ -37,6 +37,24 @@ $hadir->messaging()->sendMessage(['conversation_id' => 1842, 'text' => 'أهلً
 Laravel: set `HADIR_KEY` and `HADIR_SECRET` in `.env`, then `HadirChat::commerce()->getOrder('A-1001')` or inject
 `HadirChat\HadirClient`.
 
+## Accounting
+
+Read invoices, balances and payments from the accounting systems connected to Hadir (Odoo, ERPNext, Daftra, Qoyod, Zoho Books) with an **accounting** key, and record a payment on an invoice with a write key. **Writes work for Odoo and ERPNext only, for now.**
+
+```php
+$connections = $hadir->accounting()->listAccountingConnections()['connections'];
+$odoo = array_values(array_filter($connections, fn ($c) => $c['system'] === 'odoo'))[0];
+$customer = $hadir->accounting()->findAccountingCustomers($odoo['id'], ['phone' => '+966555000111'])['customers'][0];
+$balance = $hadir->accounting()->getAccountingBalance($odoo['id'], $customer['id'])['balance'];
+
+// Always pass your own idempotency key for a payment, and reuse it on a retry:
+// a 503 system_unavailable means it may have been written.
+$hadir->accounting()->recordAccountingPayment($odoo['id'], 'INV/2026/00013',
+    ['amount_minor' => 35000, 'currency' => 'SAR', 'reference' => 'FT2612300001'], 'bank-FT2612300001');
+```
+
+Docs: <https://hadir.chat/en/developers/accounting>
+
 ## Errors
 
 Refusals throw `HadirChat\HadirException`. Branch on `$e->errorCode` (`validation_failed`, `outside_window`,
@@ -65,7 +83,7 @@ $event = Webhook::constructEvent(
 
 ## بالعربية
 
-مكتبة رسمية لواجهة حاضر البرمجية (الإصدار الأول): التجارة (متجرك أو نظامك الخاص) والمراسلة (الأتمتة). توقّع كل استدعاء،
+مكتبة رسمية لواجهة حاضر البرمجية (الإصدار الأول): التجارة (متجرك أو نظامك الخاص) والمراسلة (الأتمتة) والمحاسبة (الفواتير والأرصدة والدفعات؛ الكتابة حاليًا في Odoo وERPNext فقط). توقّع كل استدعاء،
 وتعيد محاولة عمليات الكتابة بأمان بقيمة `Idempotency-Key` نفسها، وتتحقق من الإشعارات الراجعة والأحداث التي يرسلها حاضر.
 
 - التوثيق بالعربية: <https://hadir.chat/ar/developers>

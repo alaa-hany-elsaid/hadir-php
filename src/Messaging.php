@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace HadirChat;
 
-/** The messaging part of the Hadir API v1 (16 endpoints). */
+/** The messaging part of the Hadir API v1 (23 endpoints). */
 final class Messaging
 {
     public function __construct(private readonly HadirClient $client) {}
@@ -43,7 +43,22 @@ final class Messaging
     }
 
     /**
-     * Create a contact, or update the one with the same phone, email or identifier.
+     * (since 1.3.0) Find contacts by exact phone and/or email.
+     *
+     * GET /api/v1/hadir/messaging/contacts
+     *
+     * @param  array{phone?: string, email?: string}  $query
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function findContacts(array $query = []): array
+    {
+        return $this->client->request('GET', '/messaging/contacts', null, $query);
+    }
+
+    /**
+     * Create a contact, or complete the one with the same phone, email or identifier.
      *
      * POST /api/v1/hadir/messaging/contacts
      *
@@ -90,6 +105,23 @@ final class Messaging
     public function conversationLabels(string|int $id, array $body, ?string $idempotencyKey = null): array
     {
         return $this->client->request('POST', '/messaging/conversations/'.rawurlencode((string) $id).'/labels', $body, [], $idempotencyKey);
+    }
+
+    /**
+     * Add a private note to a conversation (seen by the team only, never sent to the customer; since 1.4.0).
+     *
+     * POST /api/v1/hadir/messaging/conversations/{id}/notes
+     *
+     * @param  string|int  $id  path value
+     * @param  array<string, mixed>  $body
+     * @param  string|null  $idempotencyKey  reuse it to retry the same write safely
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function addPrivateNote(string|int $id, array $body, ?string $idempotencyKey = null): array
+    {
+        return $this->client->request('POST', '/messaging/conversations/'.rawurlencode((string) $id).'/notes', $body, [], $idempotencyKey);
     }
 
     /**
@@ -256,5 +288,78 @@ final class Messaging
     public function unsubscribeWebhook(string|int $id): array
     {
         return $this->client->request('DELETE', '/messaging/webhooks/'.rawurlencode((string) $id), null, []);
+    }
+
+    /**
+     * (since 1.3.0) The latest events of one type, newest first, for polling triggers.
+     *
+     * GET /api/v1/hadir/messaging/events/recent
+     *
+     * @param  array{event?: string, limit?: int}  $query
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function recentEvents(array $query = []): array
+    {
+        return $this->client->request('GET', '/messaging/events/recent', null, $query);
+    }
+
+    /**
+     * The transfer messages the merchant's phones forwarded, newest first (needs «رسائل التحويلات» in the plan).
+     *
+     * GET /api/v1/hadir/messaging/transfer_messages
+     *
+     * @param  array{state?: string, sender_id?: int, device_id?: int, since?: string, before_id?: int, limit?: int}  $query
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function listTransferMessages(array $query = []): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_messages', null, $query);
+    }
+
+    /**
+     * One transfer message with its text (while kept), each step and the candidate orders.
+     *
+     * GET /api/v1/hadir/messaging/transfer_messages/{id}
+     *
+     * @param  string|int  $id  path value
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function getTransferMessage(string|int $id): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_messages/'.rawurlencode((string) $id), null, []);
+    }
+
+    /**
+     * The senders of transfer messages and their trust, newest first.
+     *
+     * GET /api/v1/hadir/messaging/transfer_senders
+     *
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function listTransferSenders(): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_senders', null, []);
+    }
+
+    /**
+     * The phones that forward transfer messages and their trust, newest first.
+     *
+     * GET /api/v1/hadir/messaging/transfer_devices
+     *
+     * @return array<string, mixed>
+     *
+     * @throws HadirException
+     */
+    public function listTransferDevices(): array
+    {
+        return $this->client->request('GET', '/messaging/transfer_devices', null, []);
     }
 }
