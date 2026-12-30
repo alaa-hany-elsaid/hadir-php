@@ -16,13 +16,13 @@ final class Commerce
      *
      * POST /api/v1/hadir/commerce/ping
      *
-     * @param  array<string, mixed>  $body
      * @param  string|null  $idempotencyKey  reuse it to retry the same write safely
+     * @param  array<string, mixed>|null  $body  optional
      * @return array<string, mixed>
      *
      * @throws HadirException
      */
-    public function commercePing(array $body, ?string $idempotencyKey = null): array
+    public function commercePing(?string $idempotencyKey = null, ?array $body = null): array
     {
         return $this->client->request('POST', '/commerce/ping', $body, [], $idempotencyKey);
     }

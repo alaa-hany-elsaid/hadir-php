@@ -29,6 +29,9 @@ $resolve = function (array $node) use (&$resolve, $spec): array {
 
 $camel = fn (string $s) => lcfirst(str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $s))));
 
+// Operations that had no body at this SDK's first release and later gained an OPTIONAL one: the body goes last, as an optional argument, so every call written before still works. Never shrink this list.
+const GAINED_OPTIONAL_BODY = ['commercePing'];
+
 $groups = ['commerce' => [], 'messaging' => []];
 foreach ($spec['paths'] as $path => $item) {
     foreach (['get', 'post', 'put', 'patch', 'delete'] as $method) {
@@ -54,8 +57,9 @@ foreach ($groups as $tag => $ops) {
             $doc[] = '     * @param  string|int  $'.$camel($p).'  path value';
         }
         $hasBody = isset($op['requestBody']);
+        $lateBody = $hasBody && in_array($op['operationId'] ?? '', GAINED_OPTIONAL_BODY, true);
         $query = array_values(array_filter(array_map($resolve, $op['parameters'] ?? []), fn ($p) => ($p['in'] ?? '') === 'query'));
-        if ($hasBody) {
+        if ($hasBody && ! $lateBody) {
             $args[] = 'array $body';
             $doc[] = '     * @param  array<string, mixed>  $body';
         }
@@ -67,6 +71,10 @@ foreach ($groups as $tag => $ops) {
         if ($write) {
             $args[] = '?string $idempotencyKey = null';
             $doc[] = '     * @param  string|null  $idempotencyKey  reuse it to retry the same write safely';
+        }
+        if ($lateBody) {
+            $args[] = '?array $body = null';
+            $doc[] = '     * @param  array<string, mixed>|null  $body  optional';
         }
         $doc[] = '     * @return array<string, mixed>';
         $doc[] = '     *';
