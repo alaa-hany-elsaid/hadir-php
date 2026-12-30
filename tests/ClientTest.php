@@ -50,6 +50,28 @@ final class ClientTest extends TestCase
         $this->assertSame('confirmed', Order::fromArray($answer['order'])->status);
     }
 
+    public function test_accounting_payment_is_signed_under_accounting_with_the_callers_key(): void
+    {
+        $client = $this->client([new Response(201, [], '{"payment":{"id":"PBNK1/2026/00004","duplicate":false}}')]);
+
+        $answer = $client->accounting()->recordAccountingPayment(7, 'INV/2026/00013', ['amount_minor' => 35000, 'currency' => 'SAR', 'reference' => 'FT1'], 'bank-FT1');
+
+        $req = $this->history[0]['request'];
+        $path = '/api/v1/hadir/accounting/connections/7/invoices/INV%2F2026%2F00013/payments';
+        $this->assertSame($path, $req->getUri()->getPath());
+        $this->assertSame('bank-FT1', $req->getHeaderLine('Idempotency-Key'));
+        $ts = $req->getHeaderLine('X-Hadir-Timestamp');
+        $this->assertSame('sha256='.hash_hmac('sha256', "{$ts}.POST.{$path}.".(string) $req->getBody(), 'test-secret'), $req->getHeaderLine('X-Hadir-Signature'));
+        $this->assertFalse($answer['payment']['duplicate']);
+    }
+
+    public function test_accounting_customer_search_sends_one_filter(): void
+    {
+        $client = $this->client([new Response(200, [], '{"customers":[]}')]);
+        $client->accounting()->findAccountingCustomers(7, ['phone' => '+966500000009']);
+        $this->assertSame('phone=%2B966500000009', $this->history[0]['request']->getUri()->getQuery());
+    }
+
     public function test_query_strings_are_signed_and_reads_have_no_idempotency_key(): void
     {
         $client = $this->client([new Response(200, [], '{"events":[]}')]);

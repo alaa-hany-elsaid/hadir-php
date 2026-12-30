@@ -14,6 +14,10 @@ final class Message
         public readonly ?string $type,
         public readonly ?string $status,
         public readonly ?string $createdAt,
+        /** Since 1.1.0, only when the request sent `fallback`. The channel that carries the message. */
+        public readonly ?string $channelUsed,
+        /** Since 1.1.0, only when the request sent `fallback`. Why the message is not on WhatsApp; null when it is. */
+        public readonly ?string $fallbackReason,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -25,6 +29,8 @@ final class Message
             type: $data['type'] ?? null,
             status: $data['status'] ?? null,
             createdAt: $data['created_at'] ?? null,
+            channelUsed: $data['channel_used'] ?? null,
+            fallbackReason: $data['fallback_reason'] ?? null,
         );
     }
 }
