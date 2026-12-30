@@ -105,7 +105,7 @@ final class Commerce
     }
 
     /**
-     * An abandoned cart, with the customer's consent to a reminder.
+     * An abandoned cart.
      *
      * PUT /api/v1/hadir/commerce/carts/{id}
      *
