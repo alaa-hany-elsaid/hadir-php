@@ -11,7 +11,7 @@ final class AccountingPaymentRecorded
     public function __construct(
         public readonly ?string $id,
         public readonly ?string $number,
-        /** True when the same Idempotency-Key recorded it before. */
+        /** True when the system already had this payment (a retry after system_unavailable). A replay of a stored answer keeps the first answer's value; Idempotent-Replayed: true marks the replay. */
         public readonly ?bool $duplicate,
     ) {}
 
