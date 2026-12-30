@@ -163,7 +163,7 @@ final class Accounting
      * GET /api/v1/hadir/accounting/connections/{connection_id}/events
      *
      * @param  string|int  $connectionId  path value
-     * @param  array{after?: int, limit?: int}  $query
+     * @param  array{after?: int, limit?: int, latest?: int}  $query
      * @return array<string, mixed>
      *
      * @throws HadirException
