@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit bootstrap="vendor/autoload.php" colors="true">
-    <testsuites><testsuite name="hadir"><directory>tests</directory></testsuite></testsuites>
+    <testsuites>
+        <testsuite name="hadir"><directory>tests</directory><exclude>tests/Laravel</exclude></testsuite>
+        <!-- The Laravel integration (orchestra/testbench, Laravel 11+): PHP 8.2 and later. -->
+        <testsuite name="laravel"><directory>tests/Laravel</directory></testsuite>
+    </testsuites>
 </phpunit>
