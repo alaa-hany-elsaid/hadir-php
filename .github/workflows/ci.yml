@@ -9,5 +9,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ matrix.php }}', coverage: none }
+      # The Laravel harness (orchestra/testbench, Laravel 11+) needs PHP 8.2; 8.1 tests the client only.
+      - if: matrix.php == '8.1'
+        run: composer remove --dev --no-update orchestra/testbench
       - run: composer install --no-interaction --no-progress
-      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpunit --testsuite hadir
+      - if: matrix.php != '8.1'
+        run: vendor/bin/phpunit --testsuite laravel

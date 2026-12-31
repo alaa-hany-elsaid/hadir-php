@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace HadirChat\Tests;
+namespace HadirChat\Tests\Laravel;
 
 use HadirChat\Laravel\HadirServiceProvider;
 use HadirChat\Webhook;
