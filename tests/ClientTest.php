@@ -23,13 +23,13 @@ final class ClientTest extends TestCase
     /** @var list<array{request: Request}> */
     private array $history = [];
 
-    private function client(array $responses, array $options = []): HadirClient
+    private function client(array $responses, array $options = [], ?string $secret = 'test-secret'): HadirClient
     {
         $this->history = [];
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->history));
 
-        return new HadirClient('hdr_test_key', 'test-secret', $options + ['http' => new Client(['handler' => $stack, 'http_errors' => false]), 'sleep' => fn () => null]);
+        return new HadirClient('hdr_test_key', $secret, $options + ['http' => new Client(['handler' => $stack, 'http_errors' => false]), 'sleep' => fn () => null]);
     }
 
     public function test_it_signs_the_exact_bytes_it_sends(): void
@@ -131,5 +131,16 @@ final class ClientTest extends TestCase
         $this->assertSame('order.cod_confirmed', Webhook::constructEvent($body, $ts, $sig, 'cb-secret')['event']);
         $this->expectException(HadirException::class);
         Webhook::constructEvent($body, $ts, 'sha256=00', 'cb-secret');
+    }
+    // 0.2.0: an automation key («مفتاح الأتمتة») is bearer only — no secret, no signature headers.
+    public function test_an_automation_key_sends_the_bearer_alone(): void
+    {
+        $client = $this->client([new Response(201, [], '{"message":{"id":1}}')], [], null);
+        $client->messaging()->sendMessage(['conversation_id' => 7, 'text' => 'hi']);
+        $req = $this->history[0]['request'];
+        $this->assertSame('Bearer hdr_test_key', $req->getHeaderLine('Authorization'));
+        $this->assertFalse($req->hasHeader('X-Hadir-Signature'));
+        $this->assertFalse($req->hasHeader('X-Hadir-Timestamp'));
+        $this->assertStringStartsWith('sdk-php-', $req->getHeaderLine('Idempotency-Key'));
     }
 }

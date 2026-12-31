@@ -17,7 +17,8 @@ use Psr\Http\Message\ResponseInterface;
  *   $hadir->commerce()->putOrder('A-1001', ['status' => 'confirmed', ...]);
  *   $hadir->messaging()->sendMessage(['conversation_id' => 1842, 'text' => 'أهلًا']);
  *
- * Every call is signed (X-Hadir-Timestamp, X-Hadir-Signature). Every write
+ * With a signing secret every call is signed (X-Hadir-Timestamp, X-Hadir-Signature);
+ * with an automation key («مفتاح الأتمتة», bearer only) pass no secret. Every write
  * carries an Idempotency-Key (yours, or one made per call) and is retried on
  * network errors, 409 idempotency_in_progress / conflict, 429 and 5xx with a
  * growing wait and Retry-After, signed again each time with the SAME key, so
@@ -25,7 +26,7 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class HadirClient
 {
-    public const VERSION = '0.1.1';
+    public const VERSION = '0.2.0';
 
     public const BASE_URL = 'https://app.hadir.chat';
 
@@ -39,7 +40,7 @@ final class HadirClient
      */
     public function __construct(
         private readonly string $key,
-        #[\SensitiveParameter] private readonly string $secret,
+        #[\SensitiveParameter] private readonly ?string $secret = null,
         private readonly array $options = [],
     ) {
         $this->http = $options['http'] ?? new Guzzle(['timeout' => $options['timeout'] ?? 30, 'http_errors' => false]);
@@ -85,9 +86,12 @@ final class HadirClient
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
                 'User-Agent' => 'hadir-php/'.self::VERSION,
-                'X-Hadir-Timestamp' => $ts,
-                'X-Hadir-Signature' => Signer::request($this->secret, $ts, $method, $full, $raw),
             ];
+            // An automation key («مفتاح الأتمتة») is bearer only; every other key signs each attempt.
+            if ($this->secret !== null && $this->secret !== '') {
+                $headers['X-Hadir-Timestamp'] = $ts;
+                $headers['X-Hadir-Signature'] = Signer::request($this->secret, $ts, $method, $full, $raw);
+            }
             if ($idempotencyKey !== null) {
                 $headers['Idempotency-Key'] = $idempotencyKey;
             }
