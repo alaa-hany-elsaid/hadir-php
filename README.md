@@ -37,6 +37,26 @@ $hadir->messaging()->sendMessage(['conversation_id' => 1842, 'text' => 'أهلً
 Laravel: set `HADIR_KEY` and `HADIR_SECRET` in `.env`, then `HadirChat::commerce()->getOrder('A-1001')` or inject
 `HadirChat\HadirClient`.
 
+## Automation key or signed key
+
+```php
+// An automation key («مفتاح الأتمتة», Settings → API keys): bearer only, nothing is signed.
+$auto = new HadirClient(getenv('HADIR_KEY'));
+
+// A messaging, commerce or accounting key with its signing secret: every call is signed.
+$signed = new HadirClient(getenv('HADIR_KEY'), getenv('HADIR_SECRET'));
+```
+
+## Fallback send and transfer messages
+
+```php
+// When WhatsApp's 24-hour window is closed and there is no template, ask for another channel.
+$hadir->messaging->sendMessage(['conversation_id' => 1842, 'text' => 'طلبك جاهز.', 'fallback' => true]);
+
+// Bank-transfer messages read by Hadir (needs the transfer_messages permission on the key).
+$page = $hadir->messaging->listTransferMessages(['limit' => 20]);
+```
+
 ## Accounting
 
 Read invoices, balances and payments from the accounting systems connected to Hadir (Odoo, ERPNext, Daftra, Qoyod, Zoho Books) with an **accounting** key, and record a payment on an invoice with a write key. **Writes work for Odoo and ERPNext only, for now.**
@@ -56,6 +76,38 @@ $hadir->accounting()->recordAccountingPayment($odoo['id'], '881',
 A payment may be any part of the open amount: more than it is refused as `payment_refused` with `details.reason` `amount_exceeds_due` and the open amount in `details.amount_due`. The answer also carries the invoice after the payment (`status`, `amount_due`). A retry with the same key returns the first answer unchanged. Events: `after` to page on from where you stopped, or `latest` for the newest N. Odoo, Zoho Books, Qoyod and Daftra ids are digits; an ERPNext id is the document name.
 
 Docs: <https://hadir.chat/en/developers/accounting>
+
+## Laravel
+
+```bash
+composer require hadirchat/hadirchat
+```
+
+`.env`:
+
+```dotenv
+HADIR_KEY=hdr_test_xxxxxxxxxxxx
+HADIR_SECRET=            # empty for an automation key («مفتاح الأتمتة»)
+HADIR_WEBHOOK_SECRET=    # the secret that signs the callbacks and events you receive
+```
+
+```php
+use HadirChat\Laravel\Hadir;
+
+Hadir::messaging()->sendMessage(['conversation_id' => 1842, 'text' => 'أهلًا']);
+```
+
+Webhooks: one line in `routes/api.php`. The signature is checked before your controller runs; a bad one is answered 401.
+
+```php
+Route::hadirWebhook('/hadir/webhook', function (Illuminate\Http\Request $request) {
+    $event = $request->attributes->get('hadir_event'); // ['id' => …, 'event' => 'order.created', 'data' => […]]
+    return response()->noContent();
+});
+// or on your own route: ->middleware('hadir.webhook')
+```
+
+`php artisan vendor:publish --tag=hadir-config` copies `config/hadir.php` (base URL, retries).
 
 ## Errors
 

@@ -2,8 +2,11 @@
 
 All notable changes to this SDK. It follows the Hadir API v1 contract (additive changes only within v1).
 
-## Unreleased
+## 0.2.0 (2027-01-01)
 
+- The automation key («مفتاح الأتمتة», bearer only): `new HadirClient($key)` sends no signature; a key with its signing secret signs as before. One client type for both.
+- Laravel: `Route::hadirWebhook()` and the `hadir.webhook` middleware check a callback's or event's signature before your controller runs (401 otherwise); the provider takes an empty `HADIR_SECRET` as an automation key.
+- Fallback send (`fallback: true` on send message) and the bank-transfer message reads (`listTransferMessages`, `getTransferMessage`, `listTransferSenders`, `listTransferDevices`), from the current contract.
 - The Accounting API's part payments (`amount_exceeds_due`, the invoice after the payment) and `latest` for the newest events, from the current contract; the README example uses an Odoo id (digits).
 - New: the Accounting API (10 endpoints): connections, customers, balance, invoices, payments, changes and events from Odoo, ERPNext, Daftra, Qoyod and Zoho Books, and recording a payment on an invoice (writes work for Odoo and ERPNext only, for now). Pass your own idempotency key for a payment and reuse it on a retry. New error codes: `connection_unavailable`, `not_supported`, `write_not_supported`, `idempotency_key_required`, `payment_refused`, `system_unavailable`.
 - Carts need no consent value (like Salla and Zid): `consent` in the cart type is optional and deprecated (the API accepts and ignores it), and `consent_required` is gone from the error codes. Hadir applies opt-outs, quiet hours, one reminder a day and three a week, and WhatsApp's 24-hour window itself.
